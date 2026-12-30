@@ -16513,10 +16513,6 @@ function configureSpellChecker() {
   try {
     const defaultSession = session.defaultSession
 
-    if (!defaultSession || typeof defaultSession.setSpellCheckerLanguages !== 'function') {
-      return
-    }
-
     const languages = resolveSpellCheckerLanguages({
       available: defaultSession.availableSpellCheckerLanguages,
       locale: app.getLocale(),
