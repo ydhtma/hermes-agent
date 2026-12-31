@@ -50,7 +50,7 @@ import {
   setPendingRuntime,
   tabsOnSameMachine
 } from './preview-ownership'
-import { closingForAgent, holdPagesToAsk } from './preview-page-close'
+import { closingForAgent, holdPagesToAsk, movePage } from './preview-page-close'
 import { parseTabList, persistableTabs, savePageAddress, savePoppedTab, TABS_STORAGE_KEY, watchPageAddresses } from './preview-persistence'
 import { normalizeProfileKey } from './profile'
 import {
@@ -811,10 +811,12 @@ export function adoptPersistedBrowserTab(tabId: string) {
 /** Pop the in-app Browser into its own OS window. Shared by the address-bar
  *  glyph and the tab context menu so they cannot drift. */
 export function popOutBrowserTab(tabId: string) {
-  if (!tabId || !canOpenBrowserWindow()) {
-    return
+  if (tabId && canOpenBrowserWindow()) {
+    movePage(tabId, () => popOutPage(tabId))
   }
+}
 
+function popOutPage(tabId: string) {
   const tab = $previewTabs.get().find(item => item.id === tabId)
 
   if (!tab || tab.target.kind !== 'url') {
