@@ -17,8 +17,10 @@ import { renameProfile } from '@/hermes'
 import { useI18n } from '@/i18n'
 import { AlertTriangle } from '@/lib/icons'
 import { slug } from '@/lib/sanitize'
+import { agentKey } from '@/store/agent-key'
 import { migrateAgentSidebarPreferences } from '@/store/agent-sidebar-preferences'
 import { moveRecentPages, recentPagesOwner } from '@/store/browser-recents'
+import { rekeyGoneDrafts } from '@/store/composer'
 import { retireLocalProfileGateways } from '@/store/gateway'
 import { rekeyPortalAgentProjects } from '@/store/portal-projects'
 import { migrateTilesForProfile } from '@/store/session-states'
@@ -46,6 +48,11 @@ async function migrateRenamedProfileState(
     await migrateTilesForProfile(currentName, nextName)
 
     return
+  }
+
+  if (scoped) {
+    const { connectionId } = scoped
+    rekeyGoneDrafts(agentKey({ connectionId, profile: currentName }), agentKey({ connectionId, profile: nextName }))
   }
 
   if (target.owner) {
